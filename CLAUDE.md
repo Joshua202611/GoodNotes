@@ -1,6 +1,6 @@
 # Good Notes
 
-A simple, private notes web app: write rich-text notes with tags and to-dos, and export them as Markdown, Word or PDF. Notes are stored in the browser, in English, 中文 and Deutsch.
+A simple, private notes web app: write rich-text notes with tags and to-dos, and export them as Markdown, Word or PDF. Notes are stored in the browser, and the app is available in English, 中文 and Deutsch.
 
 ## Stack
 
