@@ -290,19 +290,14 @@
     const tags = (n.tags || []).length ? '\n\n' + n.tags.map(x => '#' + x).join(' ') : '';
     return `# ${n.title || tr('untitled')}${tags}\n\n${toMarkdown(root)}`;
   };
-  const noteDocHtml = n => {
-    const root = document.createElement('div'); root.innerHTML = sanitize(n.body);
-    root.querySelectorAll('li[data-todo]').forEach(l => { l.insertBefore(document.createTextNode(l.getAttribute('data-done') === '1' ? '☑ ' : '☐ '), l.firstChild); l.style.listStyle = 'none'; });
-    const tags = (n.tags || []).length ? `<p>${n.tags.map(x => '#' + esc(x)).join(' ')}</p>` : '';
-    return `<h1>${esc(n.title || tr('untitled'))}</h1>${tags}${root.innerHTML}`;
-  };
-  const docPage = (title, inner) => `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title></head><body>${inner}</body></html>`;
+  const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const docxItem = n => ({ title: n.title || tr('untitled'), tags: n.tags || [], html: sanitize(n.body) });
   $('exportSel').onchange = e => {
     const kind = e.target.value; e.target.value = ''; const n = cur(); if (!n || !kind) return;
     flush();
     if (kind === 'pdf') { document.title = n.title || 'Good Notes'; window.print(); document.title = 'Good Notes'; }
     else if (kind === 'md') download(safeName(n.title) + '.md', 'text/markdown', noteMd(n));
-    else download(safeName(n.title) + '.doc', 'application/msword', docPage(n.title, noteDocHtml(n)));
+    else download(safeName(n.title) + '.docx', DOCX, makeDocx([docxItem(n)]));
   };
   $('exportAllSel').onchange = e => {
     const kind = e.target.value; e.target.value = ''; if (!kind) return;
@@ -312,7 +307,7 @@
     const list = notes.filter(n => !n.trashed).sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
     if (!list.length) return alert(tr('noExport'));
     if (kind === 'md') download(name + '.md', 'text/markdown', list.map(noteMd).join('\n\n---\n\n'));
-    else download(name + '.doc', 'application/msword', docPage('Good Notes', list.map(noteDocHtml).join('<br style="page-break-before:always">')));
+    else download(name + '.docx', DOCX, makeDocx(list.map(docxItem)));
   };
   $('importFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
