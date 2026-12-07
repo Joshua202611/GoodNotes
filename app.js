@@ -9,7 +9,7 @@
   // ---------- i18n ----------
   const I18N = {
     zh: { new:'＋ 新建', newTip:'新建笔记 (Ctrl/⌘+N)', search:'搜索笔记…', trash:'回收站', trashBtn:'🗑 回收站', back:'← 返回笔记', theme:'切换主题',
-      backup:'备份', backupTip:'导出全部笔记为 JSON', import:'导入', importTip:'导入 JSON', empty:'选择或新建一条笔记',
+      exportAll:'导出全部…', allJson:'JSON（完整备份）', allMd:'Markdown（合并为一个文件）', allDoc:'Word（合并为一个文件）', noExport:'没有可导出的笔记', backupTip:'导出全部笔记', import:'导入', importTip:'导入 JSON', empty:'选择或新建一条笔记',
       trashNote:'这条笔记在回收站中（30 天后自动清除）', restore:'恢复', purge:'永久删除', pin:'置顶', exportTip:'导出当前笔记',
       export:'导出…', pdf:'PDF（打印）', toTrash:'移到回收站', titlePh:'标题', tagPh:'添加标签，回车确认', bodyPh:'开始书写…',
       bold:'加粗', italic:'斜体', underline:'下划线', strike:'删除线', h1:'标题 1', h2:'标题 2', para:'正文', ul:'无序列表', ol:'有序列表',
@@ -17,7 +17,7 @@
       untitled:'无标题', emptyNote:'空笔记', noNotes:'没有笔记', trashEmpty:'回收站是空的', remove:'移除', deletedAt:'删除于 ', updatedAt:'更新于 ', savedAt:'已保存 ',
       linkPrompt:'链接地址（https://…）', purgeConfirm:'永久删除后无法恢复，确定吗？', imported:n => `导入完成，新增 ${n} 条`, importFail:'导入失败：文件格式不正确' },
     en: { new:'＋ New', newTip:'New note (Ctrl/⌘+N)', search:'Search notes…', trash:'Trash', trashBtn:'🗑 Trash', back:'← Back to notes', theme:'Toggle theme',
-      backup:'Backup', backupTip:'Export all notes as JSON', import:'Import', importTip:'Import JSON', empty:'Select or create a note',
+      exportAll:'Export all…', allJson:'JSON (full backup)', allMd:'Markdown (one combined file)', allDoc:'Word (one combined file)', noExport:'No notes to export', backupTip:'Export all notes', import:'Import', importTip:'Import JSON', empty:'Select or create a note',
       trashNote:'This note is in the trash (deleted automatically after 30 days)', restore:'Restore', purge:'Delete forever', pin:'Pin', exportTip:'Export this note',
       export:'Export…', pdf:'PDF (print)', toTrash:'Move to trash', titlePh:'Title', tagPh:'Add a tag, press Enter', bodyPh:'Start writing…',
       bold:'Bold', italic:'Italic', underline:'Underline', strike:'Strikethrough', h1:'Heading 1', h2:'Heading 2', para:'Paragraph', ul:'Bullet list', ol:'Numbered list',
@@ -25,7 +25,7 @@
       untitled:'Untitled', emptyNote:'Empty note', noNotes:'No notes', trashEmpty:'Trash is empty', remove:'Remove', deletedAt:'Deleted ', updatedAt:'Updated ', savedAt:'Saved ',
       linkPrompt:'Link address (https://…)', purgeConfirm:'This cannot be undone. Delete forever?', imported:n => `Import complete: ${n} new note(s)`, importFail:'Import failed: invalid file format' },
     de: { new:'＋ Neu', newTip:'Neue Notiz (Strg/⌘+N)', search:'Notizen durchsuchen…', trash:'Papierkorb', trashBtn:'🗑 Papierkorb', back:'← Zurück zu den Notizen', theme:'Design wechseln',
-      backup:'Sichern', backupTip:'Alle Notizen als JSON exportieren', import:'Import', importTip:'JSON importieren', empty:'Notiz auswählen oder neu erstellen',
+      exportAll:'Alle exportieren…', allJson:'JSON (vollständige Sicherung)', allMd:'Markdown (eine gemeinsame Datei)', allDoc:'Word (eine gemeinsame Datei)', noExport:'Keine Notizen zum Exportieren', backupTip:'Alle Notizen exportieren', import:'Import', importTip:'JSON importieren', empty:'Notiz auswählen oder neu erstellen',
       trashNote:'Diese Notiz liegt im Papierkorb (wird nach 30 Tagen automatisch gelöscht)', restore:'Wiederherstellen', purge:'Endgültig löschen', pin:'Anheften', exportTip:'Diese Notiz exportieren',
       export:'Exportieren…', pdf:'PDF (Drucken)', toTrash:'In den Papierkorb', titlePh:'Titel', tagPh:'Tag hinzufügen, Enter drücken', bodyPh:'Schreib los…',
       bold:'Fett', italic:'Kursiv', underline:'Unterstrichen', strike:'Durchgestrichen', h1:'Überschrift 1', h2:'Überschrift 2', para:'Absatz', ul:'Aufzählung', ol:'Nummerierte Liste',
@@ -285,21 +285,35 @@
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   const safeName = s => (s || tr('untitled')).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
+  const noteMd = n => {
+    const root = document.createElement('div'); root.innerHTML = sanitize(n.body);
+    const tags = (n.tags || []).length ? '\n\n' + n.tags.map(x => '#' + x).join(' ') : '';
+    return `# ${n.title || tr('untitled')}${tags}\n\n${toMarkdown(root)}`;
+  };
+  const noteDocHtml = n => {
+    const root = document.createElement('div'); root.innerHTML = sanitize(n.body);
+    root.querySelectorAll('li[data-todo]').forEach(l => { l.insertBefore(document.createTextNode(l.getAttribute('data-done') === '1' ? '☑ ' : '☐ '), l.firstChild); l.style.listStyle = 'none'; });
+    const tags = (n.tags || []).length ? `<p>${n.tags.map(x => '#' + esc(x)).join(' ')}</p>` : '';
+    return `<h1>${esc(n.title || tr('untitled'))}</h1>${tags}${root.innerHTML}`;
+  };
+  const docPage = (title, inner) => `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title></head><body>${inner}</body></html>`;
   $('exportSel').onchange = e => {
     const kind = e.target.value; e.target.value = ''; const n = cur(); if (!n || !kind) return;
     flush();
-    const root = document.createElement('div'); root.innerHTML = sanitize(n.body);
-    if (kind === 'pdf') { document.title = n.title || 'Good Notes'; window.print(); document.title = 'Good Notes'; return; }
-    if (kind === 'md') {
-      const tags = (n.tags || []).length ? '\n\n' + n.tags.map(t => '#' + t).join(' ') : '';
-      download(safeName(n.title) + '.md', 'text/markdown', `# ${n.title || tr('untitled')}${tags}\n\n${toMarkdown(root)}`);
-    } else {
-      root.querySelectorAll('li[data-todo]').forEach(l => { l.insertBefore(document.createTextNode(l.getAttribute('data-done') === '1' ? '☑ ' : '☐ '), l.firstChild); l.style.listStyle = 'none'; });
-      download(safeName(n.title) + '.doc', 'application/msword',
-        `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(n.title)}</title></head><body><h1>${esc(n.title || tr('untitled'))}</h1>${root.innerHTML}</body></html>`);
-    }
+    if (kind === 'pdf') { document.title = n.title || 'Good Notes'; window.print(); document.title = 'Good Notes'; }
+    else if (kind === 'md') download(safeName(n.title) + '.md', 'text/markdown', noteMd(n));
+    else download(safeName(n.title) + '.doc', 'application/msword', docPage(n.title, noteDocHtml(n)));
   };
-  $('exportAllBtn').onclick = () => { flush(); download('good-notes-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(notes, null, 2)); };
+  $('exportAllSel').onchange = e => {
+    const kind = e.target.value; e.target.value = ''; if (!kind) return;
+    flush();
+    const day = new Date().toISOString().slice(0, 10), name = 'good-notes-' + day;
+    if (kind === 'json') return download(name + '.json', 'application/json', JSON.stringify(notes, null, 2));
+    const list = notes.filter(n => !n.trashed).sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
+    if (!list.length) return alert(tr('noExport'));
+    if (kind === 'md') download(name + '.md', 'text/markdown', list.map(noteMd).join('\n\n---\n\n'));
+    else download(name + '.doc', 'application/msword', docPage('Good Notes', list.map(noteDocHtml).join('<br style="page-break-before:always">')));
+  };
   $('importFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {

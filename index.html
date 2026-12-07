@@ -24,7 +24,12 @@
     <footer class="side-foot">
       <button id="viewBtn" data-i18n-title="trash">🗑 回收站</button>
       <button id="themeBtn" data-i18n-title="theme">🌓</button>
-      <button id="exportAllBtn" data-i18n="backup" data-i18n-title="backupTip">备份</button>
+      <select id="exportAllSel" data-i18n-title="backupTip">
+        <option value="" data-i18n="exportAll">导出全部…</option>
+        <option value="json" data-i18n="allJson">JSON（完整备份）</option>
+        <option value="md" data-i18n="allMd">Markdown（合并为一个文件）</option>
+        <option value="doc" data-i18n="allDoc">Word（合并为一个文件）</option>
+      </select>
       <label class="btn" data-i18n-title="importTip"><span data-i18n="import">导入</span><input id="importFile" type="file" accept="application/json" hidden></label>
       <select id="langSel" title="Language"><option value="zh">中文</option><option value="en">English</option><option value="de">Deutsch</option></select>
     </footer>
