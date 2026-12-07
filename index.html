@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Good Notes</title>
 <meta name="description" content="A simple, fast, private notes app. Everything is stored in your browser.">
+<meta name="theme-color" content="#3b82f6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,26 +19,58 @@
       <button id="newBtn" class="primary" title="新建笔记 (Ctrl/⌘+N)">＋ 新建</button>
     </header>
     <input id="search" type="search" placeholder="搜索笔记…" autocomplete="off">
+    <div id="tagBar" class="tagbar"></div>
     <ul id="list" class="list"></ul>
     <footer class="side-foot">
+      <button id="viewBtn" title="回收站">🗑 回收站</button>
       <button id="themeBtn" title="切换主题">🌓</button>
-      <button id="exportBtn" title="导出 JSON">导出</button>
+      <button id="exportAllBtn" title="导出全部为 JSON">备份</button>
       <label class="btn" title="导入 JSON">导入<input id="importFile" type="file" accept="application/json" hidden></label>
     </footer>
   </aside>
   <main class="editor" id="editor">
     <div class="empty" id="empty">选择或新建一条笔记</div>
     <div class="pane" id="pane" hidden>
+      <div id="trashBar" class="trashbar" hidden>
+        这条笔记在回收站中（30 天后自动清除）
+        <button id="restoreBtn">恢复</button>
+        <button id="purgeBtn" class="danger">永久删除</button>
+      </div>
       <div class="toolbar">
         <button id="backBtn" class="only-mobile">←</button>
         <button id="pinBtn" title="置顶">📌</button>
-        <button id="previewBtn" title="Markdown 预览">预览</button>
-        <button id="delBtn" class="danger" title="删除">🗑</button>
+        <select id="exportSel" title="导出当前笔记">
+          <option value="">导出…</option>
+          <option value="md">Markdown (.md)</option>
+          <option value="doc">Word (.doc)</option>
+          <option value="pdf">PDF（打印）</option>
+        </select>
+        <button id="delBtn" class="danger" title="移到回收站">🗑</button>
         <span id="meta" class="meta"></span>
       </div>
       <input id="title" class="title" placeholder="标题" autocomplete="off">
-      <textarea id="body" placeholder="开始书写… 支持 Markdown"></textarea>
-      <div id="preview" class="preview" hidden></div>
+      <div class="tags" id="tags">
+        <span id="chips"></span>
+        <input id="tagInput" list="tagList" placeholder="添加标签，回车确认" autocomplete="off">
+        <datalist id="tagList"></datalist>
+      </div>
+      <div class="fmt" id="fmt">
+        <button data-cmd="bold" title="加粗"><b>B</b></button>
+        <button data-cmd="italic" title="斜体"><i>I</i></button>
+        <button data-cmd="underline" title="下划线"><u>U</u></button>
+        <button data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+        <button data-block="H1" title="标题 1">H1</button>
+        <button data-block="H2" title="标题 2">H2</button>
+        <button data-block="P" title="正文">¶</button>
+        <button data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+        <button data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+        <button data-act="todo" title="待办清单">☑ 待办</button>
+        <button data-block="BLOCKQUOTE" title="引用">❝</button>
+        <button data-act="link" title="链接">🔗</button>
+        <button data-cmd="insertHorizontalRule" title="分隔线">—</button>
+        <button data-cmd="removeFormat" title="清除格式">✕</button>
+      </div>
+      <div id="body" class="body" contenteditable="true" data-placeholder="开始书写…"></div>
     </div>
   </main>
 </div>
