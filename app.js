@@ -5,7 +5,47 @@
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const fmtDate = t => new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const fmtDate = ts => new Date(ts).toLocaleString(lang === 'zh' ? 'zh-CN' : lang, {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  // ---------- i18n ----------
+  const I18N = {
+    zh: { new:'＋ 新建', newTip:'新建笔记 (Ctrl/⌘+N)', search:'搜索笔记…', trash:'回收站', trashBtn:'🗑 回收站', back:'← 返回笔记', theme:'切换主题',
+      backup:'备份', backupTip:'导出全部笔记为 JSON', import:'导入', importTip:'导入 JSON', empty:'选择或新建一条笔记',
+      trashNote:'这条笔记在回收站中（30 天后自动清除）', restore:'恢复', purge:'永久删除', pin:'置顶', exportTip:'导出当前笔记',
+      export:'导出…', pdf:'PDF（打印）', toTrash:'移到回收站', titlePh:'标题', tagPh:'添加标签，回车确认', bodyPh:'开始书写…',
+      bold:'加粗', italic:'斜体', underline:'下划线', strike:'删除线', h1:'标题 1', h2:'标题 2', para:'正文', ul:'无序列表', ol:'有序列表',
+      todo:'待办清单', quote:'引用', link:'链接', hr:'分隔线', clear:'清除格式',
+      untitled:'无标题', emptyNote:'空笔记', noNotes:'没有笔记', trashEmpty:'回收站是空的', remove:'移除', deletedAt:'删除于 ', updatedAt:'更新于 ', savedAt:'已保存 ',
+      linkPrompt:'链接地址（https://…）', purgeConfirm:'永久删除后无法恢复，确定吗？', imported:n => `导入完成，新增 ${n} 条`, importFail:'导入失败：文件格式不正确' },
+    en: { new:'＋ New', newTip:'New note (Ctrl/⌘+N)', search:'Search notes…', trash:'Trash', trashBtn:'🗑 Trash', back:'← Back to notes', theme:'Toggle theme',
+      backup:'Backup', backupTip:'Export all notes as JSON', import:'Import', importTip:'Import JSON', empty:'Select or create a note',
+      trashNote:'This note is in the trash (deleted automatically after 30 days)', restore:'Restore', purge:'Delete forever', pin:'Pin', exportTip:'Export this note',
+      export:'Export…', pdf:'PDF (print)', toTrash:'Move to trash', titlePh:'Title', tagPh:'Add a tag, press Enter', bodyPh:'Start writing…',
+      bold:'Bold', italic:'Italic', underline:'Underline', strike:'Strikethrough', h1:'Heading 1', h2:'Heading 2', para:'Paragraph', ul:'Bullet list', ol:'Numbered list',
+      todo:'Checklist', quote:'Quote', link:'Link', hr:'Divider', clear:'Clear formatting',
+      untitled:'Untitled', emptyNote:'Empty note', noNotes:'No notes', trashEmpty:'Trash is empty', remove:'Remove', deletedAt:'Deleted ', updatedAt:'Updated ', savedAt:'Saved ',
+      linkPrompt:'Link address (https://…)', purgeConfirm:'This cannot be undone. Delete forever?', imported:n => `Import complete: ${n} new note(s)`, importFail:'Import failed: invalid file format' },
+    de: { new:'＋ Neu', newTip:'Neue Notiz (Strg/⌘+N)', search:'Notizen durchsuchen…', trash:'Papierkorb', trashBtn:'🗑 Papierkorb', back:'← Zurück zu den Notizen', theme:'Design wechseln',
+      backup:'Sichern', backupTip:'Alle Notizen als JSON exportieren', import:'Import', importTip:'JSON importieren', empty:'Notiz auswählen oder neu erstellen',
+      trashNote:'Diese Notiz liegt im Papierkorb (wird nach 30 Tagen automatisch gelöscht)', restore:'Wiederherstellen', purge:'Endgültig löschen', pin:'Anheften', exportTip:'Diese Notiz exportieren',
+      export:'Exportieren…', pdf:'PDF (Drucken)', toTrash:'In den Papierkorb', titlePh:'Titel', tagPh:'Tag hinzufügen, Enter drücken', bodyPh:'Schreib los…',
+      bold:'Fett', italic:'Kursiv', underline:'Unterstrichen', strike:'Durchgestrichen', h1:'Überschrift 1', h2:'Überschrift 2', para:'Absatz', ul:'Aufzählung', ol:'Nummerierte Liste',
+      todo:'Checkliste', quote:'Zitat', link:'Link', hr:'Trennlinie', clear:'Formatierung entfernen',
+      untitled:'Ohne Titel', emptyNote:'Leere Notiz', noNotes:'Keine Notizen', trashEmpty:'Papierkorb ist leer', remove:'Entfernen', deletedAt:'Gelöscht ', updatedAt:'Aktualisiert ', savedAt:'Gespeichert ',
+      linkPrompt:'Link-Adresse (https://…)', purgeConfirm:'Das kann nicht rückgängig gemacht werden. Endgültig löschen?', imported:n => `Import abgeschlossen: ${n} neue Notiz(en)`, importFail:'Import fehlgeschlagen: ungültiges Dateiformat' }
+  };
+  const LANGS = Object.keys(I18N), LANG_KEY = 'good-notes-lang';
+  let lang = localStorage.getItem(LANG_KEY);
+  if (!I18N[lang]) { const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); lang = LANGS.includes(n) ? n : 'en'; }
+  const tr = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = tr(e.dataset.i18n));
+    document.querySelectorAll('[data-i18n-title]').forEach(e => e.title = tr(e.dataset.i18nTitle));
+    document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = tr(e.dataset.i18nPh));
+    document.querySelectorAll('[data-i18n-dph]').forEach(e => e.dataset.placeholder = tr(e.dataset.i18nDph));
+    $('langSel').value = lang;
+  }
+
   const cur = () => notes.find(n => n.id === currentId);
   const text = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
 
@@ -83,22 +123,22 @@
       .filter(n => !q || (n.title + ' ' + text(n.body) + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q))
       .sort((a, b) => trash ? b.trashed - a.trashed : (b.pinned - a.pinned) || (b.updated - a.updated));
     $('list').innerHTML = items.map(n => `<li data-id="${n.id}" class="${n.id === currentId ? 'active' : ''}">
-      <div class="t">${n.pinned ? '📌 ' : ''}${esc(n.title || '无标题')}</div>
-      <div class="s">${esc(text(n.body).slice(0, 60)) || '空笔记'}</div>
+      <div class="t">${n.pinned ? '📌 ' : ''}${esc(n.title || tr('untitled'))}</div>
+      <div class="s">${esc(text(n.body).slice(0, 60)) || tr('emptyNote')}</div>
       ${(n.tags || []).length ? `<div class="tg">${n.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="d">${fmtDate(n.updated)}</div></li>`).join('') ||
-      `<li style="cursor:default;color:var(--muted)">${trash ? '回收站是空的' : '没有笔记'}</li>`;
+      `<li style="cursor:default;color:var(--muted)">${trash ? tr('trashEmpty') : tr('noNotes')}</li>`;
     const tags = allTags();
     $('tagBar').innerHTML = view === 'trash' ? '' : [...tags].sort().map(([t, c]) =>
       `<span class="tag ${t === tagFilter ? 'on' : ''}" data-tag="${esc(t)}">#${esc(t)} ${c}</span>`).join('');
     $('tagList').innerHTML = [...tags.keys()].map(t => `<option value="${esc(t)}">`).join('');
     const tc = notes.filter(n => n.trashed).length;
-    $('viewBtn').textContent = trash ? '← 返回笔记' : `🗑 回收站${tc ? ' (' + tc + ')' : ''}`;
+    $('viewBtn').textContent = trash ? tr('back') : tr('trashBtn') + (tc ? ' (' + tc + ')' : '');
   }
 
   // ---------- editor ----------
   function renderChips(n) {
-    $('chips').innerHTML = (n.tags || []).map(t => `<span class="chip">#${esc(t)}<button data-rm="${esc(t)}" title="移除">×</button></span>`).join('');
+    $('chips').innerHTML = (n.tags || []).map(t => `<span class="chip">#${esc(t)}<button data-rm="${esc(t)}" title="${tr('remove')}">×</button></span>`).join('');
   }
   function renderEditor() {
     const n = cur();
@@ -112,7 +152,7 @@
     ['tagInput', 'delBtn', 'pinBtn'].forEach(i => $(i).hidden = ro);
     $('fmt').hidden = ro;
     $('pinBtn').style.background = n.pinned ? 'var(--sel)' : '';
-    $('meta').textContent = (ro ? '删除于 ' + fmtDate(n.trashed) : '更新于 ' + fmtDate(n.updated));
+    $('meta').textContent = (ro ? tr('deletedAt') + fmtDate(n.trashed) : tr('updatedAt') + fmtDate(n.updated));
     renderChips(n);
   }
   const select = id => { currentId = id; renderList(); renderEditor(); };
@@ -126,7 +166,7 @@
     const n = cur(); if (!n || n.trashed) return;
     n.title = $('title').value; n.body = $('body').innerHTML; n.updated = Date.now();
     clearTimeout(timer);
-    timer = setTimeout(() => { save(); renderList(); $('meta').textContent = '已保存 ' + fmtDate(n.updated); }, 300);
+    timer = setTimeout(() => { save(); renderList(); $('meta').textContent = tr('savedAt') + fmtDate(n.updated); }, 300);
   }
   function flush() { if (timer) { clearTimeout(timer); timer = null; save(); } }
 
@@ -146,7 +186,7 @@
       if (!l) { document.execCommand('insertUnorderedList'); l = li(); }
       if (l) { if (l.hasAttribute('data-todo')) { l.removeAttribute('data-todo'); l.removeAttribute('data-done'); } else { l.setAttribute('data-todo', ''); l.setAttribute('data-done', '0'); } }
     } else if (b.dataset.act === 'link') {
-      const u = prompt('链接地址（https://…）'); if (u && /^https?:\/\//i.test(u)) document.execCommand('createLink', false, u);
+      const u = prompt(tr('linkPrompt')); if (u && /^https?:\/\//i.test(u)) document.execCommand('createLink', false, u);
     }
     edit(); updateFmt();
   });
@@ -208,7 +248,7 @@
   $('delBtn').onclick = toTrash;
   $('restoreBtn').onclick = () => { const n = cur(); if (n) { n.trashed = null; n.updated = Date.now(); save(); select(null); } };
   $('purgeBtn').onclick = () => {
-    const n = cur(); if (!n || !confirm('永久删除后无法恢复，确定吗？')) return;
+    const n = cur(); if (!n || !confirm(tr('purgeConfirm'))) return;
     notes = notes.filter(x => x.id !== n.id); save(); select(null);
   };
   $('viewBtn').onclick = () => { flush(); view = view === 'trash' ? 'all' : 'trash'; tagFilter = null; select(null); };
@@ -244,7 +284,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const safeName = s => (s || '无标题').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
+  const safeName = s => (s || tr('untitled')).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
   $('exportSel').onchange = e => {
     const kind = e.target.value; e.target.value = ''; const n = cur(); if (!n || !kind) return;
     flush();
@@ -252,11 +292,11 @@
     if (kind === 'pdf') { document.title = n.title || 'Good Notes'; window.print(); document.title = 'Good Notes'; return; }
     if (kind === 'md') {
       const tags = (n.tags || []).length ? '\n\n' + n.tags.map(t => '#' + t).join(' ') : '';
-      download(safeName(n.title) + '.md', 'text/markdown', `# ${n.title || '无标题'}${tags}\n\n${toMarkdown(root)}`);
+      download(safeName(n.title) + '.md', 'text/markdown', `# ${n.title || tr('untitled')}${tags}\n\n${toMarkdown(root)}`);
     } else {
       root.querySelectorAll('li[data-todo]').forEach(l => { l.insertBefore(document.createTextNode(l.getAttribute('data-done') === '1' ? '☑ ' : '☐ '), l.firstChild); l.style.listStyle = 'none'; });
       download(safeName(n.title) + '.doc', 'application/msword',
-        `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(n.title)}</title></head><body><h1>${esc(n.title || '无标题')}</h1>${root.innerHTML}</body></html>`);
+        `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(n.title)}</title></head><body><h1>${esc(n.title || tr('untitled'))}</h1>${root.innerHTML}</body></html>`);
     }
   };
   $('exportAllBtn').onclick = () => { flush(); download('good-notes-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(notes, null, 2)); };
@@ -272,8 +312,8 @@
           tags: Array.isArray(n.tags) ? n.tags.map(String) : [], pinned: !!n.pinned, trashed: +n.trashed || null,
           created: +n.created || Date.now(), updated: +n.updated || Date.now() }); added++;
       }
-      save(); renderList(); alert(`导入完成，新增 ${added} 条`);
-    } catch { alert('导入失败：文件格式不正确'); }
+      save(); renderList(); alert(tr('imported', added));
+    } catch { alert(tr('importFail')); }
     e.target.value = '';
   };
 
@@ -291,6 +331,7 @@
   addEventListener('beforeunload', flush);
 
   document.documentElement.dataset.theme = localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  load(); renderList(); renderEditor();
+  $('langSel').onchange = e => { flush(); lang = e.target.value; localStorage.setItem(LANG_KEY, lang); applyLang(); renderList(); renderEditor(); };
+  applyLang(); load(); renderList(); renderEditor();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

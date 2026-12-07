@@ -16,61 +16,62 @@
   <aside class="sidebar">
     <header class="side-head">
       <h1>📝 Good Notes</h1>
-      <button id="newBtn" class="primary" title="新建笔记 (Ctrl/⌘+N)">＋ 新建</button>
+      <button id="newBtn" class="primary" data-i18n="new" data-i18n-title="newTip">＋ 新建</button>
     </header>
-    <input id="search" type="search" placeholder="搜索笔记…" autocomplete="off">
+    <input id="search" type="search" data-i18n-ph="search" placeholder="搜索笔记…" autocomplete="off">
     <div id="tagBar" class="tagbar"></div>
     <ul id="list" class="list"></ul>
     <footer class="side-foot">
-      <button id="viewBtn" title="回收站">🗑 回收站</button>
-      <button id="themeBtn" title="切换主题">🌓</button>
-      <button id="exportAllBtn" title="导出全部为 JSON">备份</button>
-      <label class="btn" title="导入 JSON">导入<input id="importFile" type="file" accept="application/json" hidden></label>
+      <button id="viewBtn" data-i18n-title="trash">🗑 回收站</button>
+      <button id="themeBtn" data-i18n-title="theme">🌓</button>
+      <button id="exportAllBtn" data-i18n="backup" data-i18n-title="backupTip">备份</button>
+      <label class="btn" data-i18n-title="importTip"><span data-i18n="import">导入</span><input id="importFile" type="file" accept="application/json" hidden></label>
+      <select id="langSel" title="Language"><option value="zh">中文</option><option value="en">English</option><option value="de">Deutsch</option></select>
     </footer>
   </aside>
   <main class="editor" id="editor">
-    <div class="empty" id="empty">选择或新建一条笔记</div>
+    <div class="empty" id="empty" data-i18n="empty">选择或新建一条笔记</div>
     <div class="pane" id="pane" hidden>
       <div id="trashBar" class="trashbar" hidden>
-        这条笔记在回收站中（30 天后自动清除）
-        <button id="restoreBtn">恢复</button>
-        <button id="purgeBtn" class="danger">永久删除</button>
+        <span data-i18n="trashNote">这条笔记在回收站中（30 天后自动清除）</span>
+        <button id="restoreBtn" data-i18n="restore">恢复</button>
+        <button id="purgeBtn" class="danger" data-i18n="purge">永久删除</button>
       </div>
       <div class="toolbar">
         <button id="backBtn" class="only-mobile">←</button>
-        <button id="pinBtn" title="置顶">📌</button>
-        <select id="exportSel" title="导出当前笔记">
-          <option value="">导出…</option>
+        <button id="pinBtn" data-i18n-title="pin">📌</button>
+        <select id="exportSel" data-i18n-title="exportTip">
+          <option value="" data-i18n="export">导出…</option>
           <option value="md">Markdown (.md)</option>
           <option value="doc">Word (.doc)</option>
-          <option value="pdf">PDF（打印）</option>
+          <option value="pdf" data-i18n="pdf">PDF（打印）</option>
         </select>
-        <button id="delBtn" class="danger" title="移到回收站">🗑</button>
+        <button id="delBtn" class="danger" data-i18n-title="toTrash">🗑</button>
         <span id="meta" class="meta"></span>
       </div>
-      <input id="title" class="title" placeholder="标题" autocomplete="off">
+      <input id="title" class="title" data-i18n-ph="titlePh" placeholder="标题" autocomplete="off">
       <div class="tags" id="tags">
         <span id="chips"></span>
-        <input id="tagInput" list="tagList" placeholder="添加标签，回车确认" autocomplete="off">
+        <input id="tagInput" list="tagList" data-i18n-ph="tagPh" placeholder="添加标签，回车确认" autocomplete="off">
         <datalist id="tagList"></datalist>
       </div>
       <div class="fmt" id="fmt">
-        <button data-cmd="bold" title="加粗"><b>B</b></button>
-        <button data-cmd="italic" title="斜体"><i>I</i></button>
-        <button data-cmd="underline" title="下划线"><u>U</u></button>
-        <button data-cmd="strikeThrough" title="删除线"><s>S</s></button>
-        <button data-block="H1" title="标题 1">H1</button>
-        <button data-block="H2" title="标题 2">H2</button>
-        <button data-block="P" title="正文">¶</button>
-        <button data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
-        <button data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
-        <button data-act="todo" title="待办清单">☑ 待办</button>
-        <button data-block="BLOCKQUOTE" title="引用">❝</button>
-        <button data-act="link" title="链接">🔗</button>
-        <button data-cmd="insertHorizontalRule" title="分隔线">—</button>
-        <button data-cmd="removeFormat" title="清除格式">✕</button>
+        <button data-cmd="bold" data-i18n-title="bold"><b>B</b></button>
+        <button data-cmd="italic" data-i18n-title="italic"><i>I</i></button>
+        <button data-cmd="underline" data-i18n-title="underline"><u>U</u></button>
+        <button data-cmd="strikeThrough" data-i18n-title="strike"><s>S</s></button>
+        <button data-block="H1" data-i18n-title="h1">H1</button>
+        <button data-block="H2" data-i18n-title="h2">H2</button>
+        <button data-block="P" data-i18n-title="para">¶</button>
+        <button data-cmd="insertUnorderedList" data-i18n-title="ul">• 列表</button>
+        <button data-cmd="insertOrderedList" data-i18n-title="ol">1. 列表</button>
+        <button data-act="todo" data-i18n-title="todo">☑ 待办</button>
+        <button data-block="BLOCKQUOTE" data-i18n-title="quote">❝</button>
+        <button data-act="link" data-i18n-title="link">🔗</button>
+        <button data-cmd="insertHorizontalRule" data-i18n-title="hr">—</button>
+        <button data-cmd="removeFormat" data-i18n-title="clear">✕</button>
       </div>
-      <div id="body" class="body" contenteditable="true" data-placeholder="开始书写…"></div>
+      <div id="body" class="body" contenteditable="true" data-i18n-dph="bodyPh" data-placeholder="开始书写…"></div>
     </div>
   </main>
 </div>

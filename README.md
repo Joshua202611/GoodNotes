@@ -9,6 +9,7 @@ A simple, fast, private notes web app. No backend, no tracking — notes are sto
 - Light / dark theme
 - Export / import notes as JSON
 - Responsive (works on mobile)
+- Languages: 中文 / English / Deutsch (follows the browser language, switchable in the sidebar)
 
 ## Run locally
 Open `index.html` in a browser — no build step required.

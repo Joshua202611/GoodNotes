@@ -77,3 +77,5 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
   :root{--bg:#fff;--fg:#000;--side:#f3f3f3}
 }
 .fmt button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.side-foot{flex-wrap:wrap}
+#viewBtn{flex:1 0 100%;text-align:left}
