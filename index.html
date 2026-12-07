@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Notes</title>
+<meta name="description" content="A simple, fast, private notes app. Everything is stored in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <header class="side-head">
+      <h1>📝 Good Notes</h1>
+      <button id="newBtn" class="primary" title="新建笔记 (Ctrl/⌘+N)">＋ 新建</button>
+    </header>
+    <input id="search" type="search" placeholder="搜索笔记…" autocomplete="off">
+    <ul id="list" class="list"></ul>
+    <footer class="side-foot">
+      <button id="themeBtn" title="切换主题">🌓</button>
+      <button id="exportBtn" title="导出 JSON">导出</button>
+      <label class="btn" title="导入 JSON">导入<input id="importFile" type="file" accept="application/json" hidden></label>
+    </footer>
+  </aside>
+  <main class="editor" id="editor">
+    <div class="empty" id="empty">选择或新建一条笔记</div>
+    <div class="pane" id="pane" hidden>
+      <div class="toolbar">
+        <button id="backBtn" class="only-mobile">←</button>
+        <button id="pinBtn" title="置顶">📌</button>
+        <button id="previewBtn" title="Markdown 预览">预览</button>
+        <button id="delBtn" class="danger" title="删除">🗑</button>
+        <span id="meta" class="meta"></span>
+      </div>
+      <input id="title" class="title" placeholder="标题" autocomplete="off">
+      <textarea id="body" placeholder="开始书写… 支持 Markdown"></textarea>
+      <div id="preview" class="preview" hidden></div>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
