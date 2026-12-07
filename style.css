@@ -76,3 +76,4 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--li
   .title{font-size:24pt}
   :root{--bg:#fff;--fg:#000;--side:#f3f3f3}
 }
+.fmt button.active{background:var(--accent);border-color:var(--accent);color:#fff}

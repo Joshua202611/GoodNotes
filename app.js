@@ -148,7 +148,7 @@
     } else if (b.dataset.act === 'link') {
       const u = prompt('链接地址（https://…）'); if (u && /^https?:\/\//i.test(u)) document.execCommand('createLink', false, u);
     }
-    edit();
+    edit(); updateFmt();
   });
   body.addEventListener('click', e => {   // toggle checkbox by clicking the box area
     const l = e.target; if (l.nodeName === 'LI' && l.hasAttribute('data-todo') && body.isContentEditable && e.offsetX < 0) {
@@ -163,6 +163,23 @@
     const h = e.clipboardData.getData('text/html'), t = e.clipboardData.getData('text/plain');
     document.execCommand('insertHTML', false, h ? sanitize(h) : esc(t).replace(/\n/g, '<br>')); edit();
   });
+  // highlight toolbar buttons that match the formatting at the caret
+  function updateFmt() {
+    const sel = getSelection();
+    if (document.activeElement !== body || !body.contains(sel.anchorNode) || !body.isContentEditable) { $('fmt').querySelectorAll('.active').forEach(b => b.classList.remove('active')); return; }
+    const block = (document.queryCommandValue('formatBlock') || '').toUpperCase().replace(/[<>]/g, '');
+    const l = li();
+    $('fmt').querySelectorAll('button').forEach(b => {
+      let on = false;
+      if (b.dataset.cmd && b.dataset.cmd !== 'insertHorizontalRule' && b.dataset.cmd !== 'removeFormat') on = document.queryCommandState(b.dataset.cmd) && !(b.dataset.cmd === 'bold' && /^H[1-4]$/.test(block));
+      else if (b.dataset.block) on = block === b.dataset.block;
+      else if (b.dataset.act === 'todo') on = !!(l && l.hasAttribute('data-todo'));
+      else if (b.dataset.act === 'link') { let n = sel.anchorNode; while (n && n !== body) { if (n.nodeName === 'A') { on = true; break; } n = n.parentNode; } }
+      b.classList.toggle('active', on);
+    });
+  }
+  document.addEventListener('selectionchange', updateFmt);
+  body.addEventListener('blur', updateFmt);
   body.addEventListener('input', edit);
   $('title').addEventListener('input', edit);
 
